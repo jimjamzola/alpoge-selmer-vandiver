@@ -1,0 +1,63 @@
+cff-version: 1.2.0
+message: >-
+  If you cite this paper, please cite it as below. The Selmer bound that the
+  paper starts from originates with Levent Alpöge and Claude (Anthropic);
+  please cite Alpöge's note and the Lean release for the bound itself (see
+  "references").
+type: software
+title: >-
+  On Alpöge's Selmer bound and Vandiver's conjecture
+abstract: >-
+  Levent Alpöge's formal proof of the generalized Riemann hypothesis for
+  Dirichlet L-functions, found with Claude and certified in Lean, includes a
+  bound on the Selmer groups of the even negative Tate twists over the
+  rational numbers. The paper states this bound in ordinary mathematical
+  language and deduces from it that the even eigenspaces of the class groups
+  of prime cyclotomic fields studied by Kurihara and Soulé vanish once the
+  logarithm of the prime exceeds a polynomial in the index, that the odd
+  eigenspaces paired with them by Leopoldt's reflection theorem are cyclic in
+  the same range, and that the orders of the K-groups of the integers in
+  degrees divisible by four grow at most like the exponential of a polynomial.
+version: "2026-11-29"
+authors:
+  - family-names: Adriazola
+    given-names: Jimmie
+    email: jimmie.adriazola@asu.edu
+    affiliation: >-
+      School of Mathematical and Statistical Sciences and Simon A. Levin
+      Mathematical, Computational and Modeling Sciences Center, Arizona State
+      University
+date-released: "2026-11-29"
+license: CC-BY-4.0
+repository-code: "https://github.com/jimjamzola/alpoge-selmer-vandiver"
+url: "https://github.com/jimjamzola/alpoge-selmer-vandiver"
+keywords:
+  - Vandiver's conjecture
+  - cyclotomic fields
+  - class groups
+  - Selmer groups
+  - K-theory of the integers
+  - formal verification
+references:
+  - type: report
+    title: Remark
+    authors:
+      - family-names: Alpöge
+        given-names: Levent
+    date-published: "2026-11-20"
+    url: "https://alpo.ge/remark.pdf"
+  - type: software
+    title: Lean source for the Riemann hypothesis
+    authors:
+      - family-names: Alpöge
+        given-names: Levent
+      - name: Claude
+    date-released: "2026-11-20"
+    repository-code: "https://github.com/leanprover-community/riemann-hypothesis"
+    commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
+  - type: software
+    title: The Alpöge–Claude Argument for the Riemann Hypothesis
+    authors:
+      - family-names: Adriazola
+        given-names: Jimmie
+    repository-code: "https://github.com/jimjamzola/RH-Alpoge-Reconstruction"

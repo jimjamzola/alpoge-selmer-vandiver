@@ -1,0 +1,420 @@
+\documentclass{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Sel}{Sel}
+\DeclareMathOperator{\len}{length}
+\DeclareMathOperator{\Cl}{Cl}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\disc}{disc}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Qbar}{\overline{\Q}}
+\newcommand{\kbar}{\bar\kappa}
+\newcommand{\Selbar}{\overline{\Sel}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\DeclareMathOperator{\Sha}{Ker}
+
+\begin{document}
+
+\title[Alp\"oge's Selmer bound and Vandiver's conjecture]{On Alp\"oge's Selmer bound and Vandiver's conjecture}
+
+\author{Jimmie Adriazola}
+\address{School of Mathematical and Statistical Sciences and Simon A. Levin Mathematical, Computational and Modeling Sciences Center, Arizona State University, Tempe, AZ 85287, USA}
+\email{jimmie.adriazola@asu.edu}
+
+\subjclass[2020]{Primary 11R18, 11R29; Secondary 11R34, 19F27}
+\keywords{Vandiver's conjecture, cyclotomic fields, class groups, Selmer groups, algebraic $K$-theory of the integers, formal proofs}
+\date{November 29, 2026}
+
+\begin{abstract}
+Levent Alp\"oge's formal proof of the generalized Riemann hypothesis for Dirichlet $L$-functions, found with Claude and certified in the Lean proof assistant, includes a bound on the Selmer groups of the even negative Tate twists over the rational numbers. The bound sums the lengths of these groups over the primes with logarithmic weights, and it grows polynomially in the twist. We state this bound in ordinary mathematical language and deduce from it, by class field theory, that the even eigenspaces of the class groups of prime cyclotomic fields that Kurihara and Soul\'e studied vanish once the logarithm of the prime exceeds a polynomial in the index. The bound of Soul\'e for the same eigenspaces grows faster than any exponential in the index. The odd eigenspaces that Leopoldt's reflection theorem pairs with them are cyclic in the same range. Through the theorem of Rost and Voevodsky, Alp\"oge's bound also controls the orders of the $K$-groups of the integers in degrees divisible by four.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $\ell$ be an odd prime, let $\zeta_\ell$ be a primitive $\ell$th root of unity, and let $C_\ell$ denote the $\ell$-Sylow subgroup of the ideal class group of $\Q(\zeta_\ell)$. The Galois group $\Delta_\ell=\Gal(\Q(\zeta_\ell)/\Q)$ acts on $C_\ell$. Let $\omega\colon\Delta_\ell\to\Z_\ell^\times$ be the Teichm\"uller character, whose values are the $(\ell-1)$st roots of unity in $\Z_\ell$ and which satisfies $\omega(\delta)\equiv a\pmod\ell$ when $\delta(\zeta_\ell)=\zeta_\ell^{a}$. For an integer $i$ put
+\[
+ C_\ell^{(i)}=\bigl\{c\in C_\ell : \delta c=\omega(\delta)^{i}c\ \text{for every}\ \delta\in\Delta_\ell\bigr\},
+\]
+so that $C_\ell$ is the direct sum of the eigenspaces $C_\ell^{(i)}$ with $0\le i\le\ell-2$, and $C_\ell^{(i)}$ depends on $i$ modulo $\ell-1$. Complex conjugation acts on $C_\ell^{(i)}$ as $(-1)^i$. The conjecture of Kummer and Vandiver asserts that $\ell$ does not divide the class number of the maximal real subfield of $\Q(\zeta_\ell)$, and it is equivalent to the vanishing of $C_\ell^{(i)}$ for every even $i$ \cite{So,Wa}.
+
+What one can prove about the even eigenspaces differs greatly between the two ends of the range $0\le i\le\ell-2$. For small even $i$, two classical theorems settle the question at all large primes. Leopoldt's reflection theorem \cite[Theorem~10.9]{Wa} bounds the rank of $C_\ell^{(i)}$ by the rank of the odd eigenspace $C_\ell^{(\ell-i)}$, and Herbrand's theorem \cite[Theorem~6.17]{Wa} shows that $C_\ell^{(\ell-i)}=0$ when $2\le i\le\ell-3$ and $\ell$ does not divide the numerator of the Bernoulli number $B_i$. The logarithm of this numerator is $O(i\log i)$. Hence there is an absolute constant $c_0$ such that $C_\ell^{(i)}=0$ for every even $i\ge2$ and every prime $\ell$ with $\log\ell\ge c_0\,i\log i$. Chen and twenty coauthors \cite{Ch} recently proved, for a set of primes $\ell$ of density one, that $C_\ell^{(i)}=0$ for all even $i$ with $2\le i\le\sqrt{\ell}/(\log\ell)^{\alpha}$, for any fixed $\alpha>1/2$.
+
+The eigenspaces at the other end, $C_\ell^{(\ell-n)}$ with $n\ge3$ odd and small, are much harder. The Bernoulli number that Herbrand's theorem attaches to the reflected eigenspace $C_\ell^{(n)}$ is $B_{\ell-n}$, whose index grows with $\ell$, and the classical argument does not give information at large primes. Kurihara \cite{Ku} connected these eigenspaces with the algebraic $K$-theory of the integers. He constructed a surjection
+\[
+ K_{2n-2}(\Z)\longrightarrow C_\ell^{(\ell-n)}\otimes\Z/\ell
+\]
+and deduced from the known results on $K_4(\Z)$ that $C_\ell^{(\ell-3)}=0$ for every $\ell$. The groups $K_{2n-2}(\Z)$ with $n$ odd are finite, so for each $n$ the eigenspace $C_\ell^{(\ell-n)}$ vanishes at all primes outside a finite set. Soul\'e \cite{So} made this finiteness effective by bounding the torsion in the homology of $\mathrm{GL}_N(\Z)$ through Vorono\"{\i}'s theory of perfect forms, and he proved that $C_\ell^{(\ell-n)}=0$ whenever $\log\ell>n^{224n^4}$. De la Torre Dur\'an \cite{dlT} recently improved the bound on the torsion of $K_m(\Z)$, which through Kurihara's surjection gives the vanishing once $\log\log\ell$ exceeds a constant multiple of $n^2\log n$.
+
+On 20 November 2026 Levent Alp\"oge released a proof of the generalized Riemann hypothesis for Dirichlet $L$-functions, found with Claude and written in the Lean proof assistant \cite{AC,Al}, and the Lean FRO and the Mathlib Initiative certified it the next day \cite{LF}. Alp\"oge's account of the search for the proof lists, among its steps, a ``fight for a significant weakening of Vandiver'' \cite{Al}. The release proves the result of that step as a theorem about Selmer groups over $\Q$, and the present paper concerns that theorem.
+
+We fix an algebraic closure $\Qbar$ of $\Q$ and write $G_\Q=\Gal(\Qbar/\Q)$. For a prime $\ell$ let $\kappa\colon G_\Q\to\Z_\ell^\times$ be the $\ell$-adic cyclotomic character, and for an integer $e$ let $\Q_\ell/\Z_\ell(-e)$ denote the discrete group $\Q_\ell/\Z_\ell$ on which $\sigma\in G_\Q$ acts as multiplication by $\kappa(\sigma)^{-e}$. For a finite place $v$ of $\Qbar$ let $D_v\subset G_\Q$ be its decomposition group and $I_v\subset D_v$ its inertia group. Let $\Sel_\ell(e)$ be the group of classes $x\in H^1(G_\Q,\Q_\ell/\Z_\ell(-e))$ with
+\begin{equation}\label{eq:sel}
+\begin{aligned}
+  x|_{I_v}&=0 &&\text{for every finite place $v$ of $\Qbar$,}\\
+  x|_{D_v}&=0 &&\text{for every place $v$ of $\Qbar$ above $2$ or $\ell$.}
+\end{aligned}
+\end{equation}
+Cohomology is continuous cohomology throughout, and $\Sel_\ell(e)$ is a module over $\Z_\ell$.
+
+\begin{theorem}[Alp\"oge, with Claude \cite{AC}]\label{thm:alpoge}
+There are natural numbers $A$ and $B$ with the following property. For every even integer $e\ge2$ and every finite set $S$ of primes $\ell\ge5$ with $(\ell-1)\nmid2e$, the groups $\Sel_\ell(e)$ with $\ell\in S$ are finite and
+\[
+ \sum_{\ell\in S}\log\ell\cdot\len_{\Z_\ell}\Sel_\ell(e)\ \le\ B\,(e+1)^{A}.
+\]
+\end{theorem}
+
+Section~\ref{sec:lean} gives the Lean declaration behind Theorem~\ref{thm:alpoge}, the evidence that the release certifies it, and the statements through which the release reaches it. The restriction to even $e$ is the essential one. For odd $e$ the main conjecture of Iwasawa theory, which Mazur and Wiles proved \cite{MW}, relates the order of $\Sel_\ell(e)$ to the Bernoulli number $B_{e+1}$, whereas for even $e$ the zeta value $\zeta(-e)$ vanishes and the size of $\Sel_\ell(e)$ is the content of Vandiver's conjecture for the eigenspace $C_\ell^{(-e)}$, as Section~\ref{sec:classgroup} shows.
+
+Our results translate Theorem~\ref{thm:alpoge} into statements about class groups and about the $K$-theory of $\Z$. The first of them concerns the eigenspaces of Kurihara and Soul\'e.
+
+\begin{theorem}\label{thm:vandiver}
+There are natural numbers $A$ and $B$ with the following property. For an odd prime $\ell$ let $C_\ell$ be the $\ell$-Sylow subgroup of the class group of $\Q(\zeta_\ell)$, let $\omega$ be the Teichm\"uller character of $\Gal(\Q(\zeta_\ell)/\Q)$, and for an integer $i$ let $C_\ell^{(i)}$ be the subgroup of $C_\ell$ on which $\Gal(\Q(\zeta_\ell)/\Q)$ acts through $\omega^i$. Let $n\ge3$ be an odd integer.
+\begin{enumerate}
+\item[(i)] The ranks $r_\ell(n)=\dim_{\F_\ell}C_\ell^{(\ell-n)}/\ell\,C_\ell^{(\ell-n)}$ satisfy
+\[
+ \sum_{\ell\ge5}r_\ell(n)\log\ell\ \le\ B\,n^{A},
+\]
+where the sum runs over all primes $\ell\ge5$.
+\item[(ii)] If $\ell\ge5$ and $\log\ell>B\,n^{A}$, then $C_\ell^{(\ell-n)}=0$.
+\item[(iii)] If $\ell\ge5$ and $\log\ell>B\,n^{A}$, then $C_\ell^{(n)}$ is a cyclic group.
+\end{enumerate}
+\end{theorem}
+
+Part~(i) bounds the product of the primes $\ell\ge5$ at which $C_\ell^{(\ell-n)}$ is nonzero by $\exp(Bn^A)$, and part~(ii) follows from it. The admissible indices in part~(ii) are the odd $n$ up to a power of $\log\ell$. In the theorem of Soul\'e they are the odd $n$ with $n^{224n^4}<\log\ell$, which forces $n<(\log\log\ell)^{1/4}$. By the theorem of Herbrand and Ribet \cite[Theorems~6.17 and~6.18]{Wa}, the eigenspace $C_\ell^{(n)}$ in part~(iii) is nonzero exactly when $\ell$ divides the numerator of $B_{\ell-n}$, and part~(iii) says that it is then generated by one class. The second result concerns the groups $K_{4k}(\Z)$, which are finite and which Vandiver's conjecture predicts to be zero \cite{Ku,We}.
+
+\begin{theorem}\label{thm:Kgroups}
+There are natural numbers $A$ and $B$ such that
+\[
+ \log\bigl|K_{4k}(\Z)\bigr|\ \le\ B\,(2k+1)^{A}
+\]
+for every integer $k\ge1$.
+\end{theorem}
+
+Theorems~\ref{thm:vandiver} and~\ref{thm:Kgroups} hold with the constants $A$ and $B$ of Theorem~\ref{thm:alpoge}, and the Lean statement asserts that these constants exist without giving their values. Section~\ref{sec:remarks} explains what explicit values would give.
+
+Theorems~\ref{thm:vandiver} and~\ref{thm:Kgroups} are consequences of Theorem~\ref{thm:alpoge}, and the credit for them belongs to Alp\"oge and Claude. The release itself deduces from Theorem~\ref{thm:alpoge} that $\Sel_\ell(e)=0$ when $\log\ell>B(e+1)^A$, and a footnote of \cite{Al} expects the vanishing of some $K$-groups of $\Z$ and a cyclicity statement to follow. The bound of Theorem~\ref{thm:Kgroups} was first drawn from the release on the day of its publication, in a public research log \cite{Is} that reports a derivation through Poitou--Tate duality and the Quillen--Lichtenbaum conjecture. Calegari \cite{Ca} explains why a proof of the Riemann hypothesis along these lines needs bounds on the $K$-groups of $\Z$ and how they relate to modularity lifting for residually reducible representations. Rubinstein \cite{Ru}, in his exposition of the proof for the Riemann zeta function, singles out the bound on Galois cohomology groups that the proof of the Riemann hypothesis uses, which is of the same type as Theorem~\ref{thm:alpoge}, as the part of the proof with the most mathematics from outside analytic number theory. What the present paper adds is the passage from the Lean statement to the classical objects, written as ordinary mathematics with every step proved or cited.
+
+The proof of Theorem~\ref{thm:vandiver} in Section~\ref{sec:classgroup} uses class field theory for $\Q(\zeta_\ell)$ and does not use $K$-theory. The $\ell$-torsion of $\Sel_\ell(e)$ is a Selmer group with coefficients in $\F_\ell$, the condition at the prime $2$ in \eqref{eq:sel} follows from the others, and restriction to $\Q(\zeta_\ell)$ identifies this Selmer group with the dual of $C_\ell^{(-e)}/\ell$. The primes that Theorem~\ref{thm:alpoge} excludes correspond to the trivial and the quadratic character of $\Delta_\ell$, where a bound of Minkowski type on the class number of $\Q(\sqrt{\ell})$ gives the vanishing directly. Section~\ref{sec:Kgroups} proves Theorem~\ref{thm:Kgroups} through Poitou--Tate duality and the theorem of Rost and Voevodsky, in the form of the identity
+\[
+ \log\bigl|K_{4k}(\Z)\bigr|=\sum_{\substack{\ell\ge5\\(\ell-1)\,\nmid\,4k}}\log\ell\cdot\len_{\Z_\ell}\Sel_\ell(2k),
+\]
+whose right side is the quantity that Theorem~\ref{thm:alpoge} bounds.
+
+\section{The bound in the Lean release}\label{sec:lean}
+
+\subsection{The declaration}
+We read the release \cite{AC} at revision \lean{40e56bab} of its public repository. Theorem~\ref{thm:alpoge} is the declaration \lean{bound} in the file \lean{CorGKOf.lean} of the directory \lean{SmallClassNumbers}, and its statement is the proposition \lean{Bound} of the file \lean{ClassNumberThree.lean} in the same directory. In ordinary notation \lean{Bound} says the following. There are natural numbers $B$ and $A$ such that, for every algebraic closure $\Omega$ of $\Q$, every even natural number $e\ge1$, every choice of a coefficient ring $c_\ell$ for each prime $\ell$, and every finite set $S$ of primes such that $\ell\ge5$ and $(\ell-1)\nmid2e$ for each $\ell\in S$, one has
+\begin{equation}\label{eq:leanbound}
+\begin{gathered}
+ \lean{len}(\Omega,\ell,c_\ell,e)\ne\top\quad\text{for every }\ell\in S,\\
+ \sum_{\ell\in S}\log\ell\cdot\frac{\lean{len}(\Omega,\ell,c_\ell,e)}{\lean{eO}(c_\ell)}\ \le\ B\,(e+1)^{A}.
+\end{gathered}
+\end{equation}
+The objects in \eqref{eq:leanbound} have the following meaning. A coefficient ring is a subalgebra $O$ of an algebraic closure of $\Q_\ell$ that is a discrete valuation ring and a finite module over $\Z_\ell$, and $\lean{eO}$ is the length of $O/\ell O$ over $O$, which is the ramification index of $O$. The release gives the module $O\otimes_{\Z_\ell}\Q_\ell/\Z_\ell$ the discrete topology and lets the group of automorphisms of $\Omega$ act on it through the character $\kappa^{-e}$. The quantity $\lean{len}$ is the length over $O$, with values in $\{0,1,2,\dots\}\cup\{\top\}$, of a submodule of the first continuous cohomology group of this action. The submodule consists of the classes that restrict to zero on each subgroup of a family, and the family has two kinds of members. The first kind is the decomposition group of a valuation subring of $\Omega$ whose maximal ideal contains $2\ell$. The second kind is the inertia group of an arbitrary valuation subring of $\Omega$. The valuation subrings of $\Omega$ other than $\Omega$ itself are the valuation rings of the finite places of $\Omega$, and the valuation subring $\Omega$ imposes a condition that every class satisfies.
+
+For the coefficient ring $O=\Z_\ell$ the ramification index is $1$, the module is $\Q_\ell/\Z_\ell(-e)$, and the submodule is the group $\Sel_\ell(e)$ of \eqref{eq:sel}. An even natural number $e\ge1$ is at least $2$. Hence \eqref{eq:leanbound} with $c_\ell=\Z_\ell$ for every $\ell$ is the statement of Theorem~\ref{thm:alpoge}. The file \lean{LenEqZeroIff.lean} of the release confirms our reading of the local conditions. Its theorem \lean{len\_eq\_zero\_iff} proves that $\lean{len}=0$ is equivalent to a statement written out in terms of cocycles, namely that every continuous cocycle which is a coboundary on the decomposition groups above $2\ell$ and on all inertia groups is a coboundary. In the same file the theorem \lean{large\_of} deduces from \lean{Bound} that $\Sel_\ell(e)=0$ whenever $e\ge2$ is even, $\ell\ge5$, $(\ell-1)\nmid2e$ and $B(e+1)^A<\log\ell$.
+
+\subsection{What the release certifies}
+The file \lean{Main.lean} of the release states the Riemann hypothesis, and it imports the file that contains \lean{bound} through the module \lean{Supplements.Kernels.MainTheoremsAll}. Lean therefore checks the proof of \lean{bound} whenever it builds the main theorem. The proof of the Riemann hypothesis in the release does not call \lean{bound}. Four files of the directory \lean{SmallClassNumbers} and two files of supplements mention that directory, and the other files of the release do not. Alp\"oge and Claude recorded Theorem~\ref{thm:alpoge} as a supplement next to the main theorems, whereas the certification \cite{LF} concerns the main theorems themselves.
+
+We did not build the release ourselves, and we rely on a search of its text. We searched the $174{,}793$ Lean files of the revision for declarations introduced with the keyword \lean{axiom} and for the words \lean{sorry}, \lean{admit} and \lean{native\_decide}, which are the usual ways for a Lean development to accept a statement without a proof that the kernel checks, and each search returned an empty list. The search suggests that every theorem of the release that Lean accepts depends on the three standard axioms of Lean and Mathlib and on no others, and Section~\ref{sec:remarks} describes the direct check. Sernau's condensed edition of the proof \cite{Se} arranges the argument so that it does not use the even classes, and it does not have a counterpart of \lean{bound}. The original release is at present the one place that proves Theorem~\ref{thm:alpoge}.
+
+\subsection{How the release reaches the bound}
+The release obtains \lean{bound} by specializing a statement about imaginary quadratic fields. We record the statements involved, because they show where the polynomial growth in $e$ comes from. We have read these statements, and we have not reconstructed their proofs.
+
+Let $K$ be an imaginary quadratic field, $N$ an even positive integer and $\psi$ a Dirichlet character modulo $N$ with values in a coefficient ring. The release considers the Selmer groups of the twists $\psi^{-1}\kappa^{-e}$ over $\Q$, with the local conditions of \eqref{eq:sel} at the primes dividing $\ell N$, and it normalizes their lengths by the ramification index as in \eqref{eq:leanbound}. The declaration \lean{CorGK} asserts, for each $K$, that there are natural numbers $c_5$ and $A$ such that the sum over $\ell\in S$ of $\log\ell$ times these normalized lengths, summed over the characters $\psi$ with a given kernel $H\subset(\Z/N)^\times$, is at most
+\[
+ 2\,c_5\,\varphi(m)\,\bigl(N(e+1)\bigr)^{A}\,(\log p+\log p')
+\]
+for any two distinct primes $p$ and $p'$ that do not divide $30\,N\disc(K)$, where $m$ is the index of $H$ and $\varphi$ is Euler's function. The primes $\ell\in S$ must satisfy side conditions, among them that $\ell$ is odd, that $\ell$ does not divide the discriminant or the class number of $K$, and that $(\ell-1)\nmid2e$. The proof of \lean{bound} applies \lean{CorGK} to the field $K=\Q(\sqrt{-3})$, whose class number is $1$, with $N=2$, the trivial character, $p=7$ and $p'=11$. The constants of Theorem~\ref{thm:alpoge} are the exponent $A$ of \lean{CorGK} for this field and $B=36\,c_5\,2^{A}$.
+
+The release derives \lean{CorGK} from a statement \lean{PropGK} about one auxiliary prime $p$. It produces a nonzero integer $\mathcal N$ with
+\[
+ \log|\mathcal N|\ \le\ c_5\,\varphi(m)\,\bigl(N(e+1)\bigr)^{A}\log p
+\]
+such that, for every prime $\ell\ne p$, the normalized lengths at $\ell$ sum to at most twice the $\ell$-adic valuation of $\mathcal N$. The sum of these valuations against $\log\ell$ is at most $\log|\mathcal N|$, and the second prime $p'$ takes care of $\ell=p$. The integer $\mathcal N$ comes from the declarations \lean{OneChar} and \lean{CongruenceNumberRankThree}. Let $\sigma$ be an element of $\Gal(\Qbar/K)$, which the application takes to be a Frobenius element at a prime above $p$, put $\Psi=\kappa^{e}\psi$, and let $t=\Psi(\sigma)+1+\Psi(\sigma)^{-1}$ be the trace of $\sigma$ on the reducible representation $\Psi\oplus1\oplus\Psi^{-1}$. The statement \lean{OneChar} bounds the normalized length of the Selmer group by
+\[
+ 2\sum_{\rho\in X}v_\ell\bigl(\tr\rho(\sigma)-t\bigr),
+\]
+where $v_\ell$ is the $\ell$-adic valuation and $X$ is a finite set of pairwise nonisomorphic three-dimensional $\ell$-adic representations $\rho$ of $\Gal(\Qbar/K)$ of two kinds. A representation of the first kind is irreducible, and the release requires its twist by $\kappa^{-1}$ to be automorphic and conjugate self-dual, of level $N$, with weights that it records as $(e,0,-e)$. A representation of the second kind is the sum of the trivial character and the restriction to $\Gal(\Qbar/K)$ of a twist of the two-dimensional representation attached to a newform of weight $2e+1$. The statement \lean{CongruenceNumberRankThree} asserts that the traces $\tr\rho(\sigma)$ differ from $t$ and that one nonzero integer $\mathcal N$ of the size above has $\ell$-adic absolute value at most the product of the $\ell$-adic absolute values of the differences $\tr\rho(\sigma)-t$, for every $\ell\ne2,p$.
+
+In the constructions of Ribet and of his successors a congruence between an Eisenstein series and a cusp form produces a class in a Selmer group, and the statements above go in the opposite direction. A Selmer class forces a congruence between the reducible representation $\Psi\oplus1\oplus\Psi^{-1}$ and three-dimensional automorphic representations, and the integer $\mathcal N$ measures all such congruences at once. The release states separately, in the declaration \lean{CountK}, that the number of the automorphic representations in question grows polynomially in the level and the weight, which is the source one expects for the polynomial growth of $\log|\mathcal N|$. Calegari \cite{Ca} discusses this strategy and the modularity lifting theorem for residually reducible representations that it requires. Our reconstruction of the original release \cite{Ad} traces the bound to an automorphy statement of this type, which the release proves and which lies outside the hypotheses of the published lifting theorems that we compared it with. Rubinstein \cite{Ru} reports that the Lean proof also uses the theorem of Ferrero and Washington on the vanishing of the Iwasawa $\mu$-invariant.
+
+\section{From the Selmer group to the class group}\label{sec:classgroup}
+
+Throughout this section $\ell$ is an odd prime and $e$ is an integer. We write $M_e=\Q_\ell/\Z_\ell(-e)$, and we write $\kbar\colon G_\Q\to\F_\ell^\times$ for the reduction of $\kappa$ modulo $\ell$, so that the subgroup $M_e[\ell]$ of elements killed by $\ell$ is the one-dimensional representation $\F_\ell(\kbar^{-e})$. The character $\kbar$ factors through $\Delta_\ell$, and it is the reduction of the Teichm\"uller character $\omega$ modulo $\ell$. The conditions in \eqref{eq:sel} are invariant under conjugation in $G_\Q$, so it suffices to impose them at one place $v$ of $\Qbar$ above each prime.
+
+\begin{lemma}\label{lem:H0}
+Let $\ell$ be an odd prime, let $e$ be an integer with $(\ell-1)\nmid e$, and let $v$ be a place of $\Qbar$ above $\ell$. Then
+\[
+ H^0(G_\Q,M_e)=0\qquad\text{and}\qquad H^0(D_v,M_e)=0.
+\]
+\end{lemma}
+
+\begin{proof}
+The character $\kappa$ maps $G_\Q$ onto $\Z_\ell^\times$, and it maps $D_v$ onto $\Z_\ell^\times$ as well, because the extension of $\Q_\ell$ generated by the roots of unity of $\ell$-power order is totally ramified with Galois group $\Z_\ell^\times$. Choose $a\in\Z_\ell^\times$ whose reduction generates $\F_\ell^\times$, and choose $\sigma\in D_v$ with $\kappa(\sigma)=a$. Since $(\ell-1)\nmid e$, the element $a^{-e}-1$ is a unit of $\Z_\ell$. An element $y\in M_e$ fixed by $\sigma$ satisfies $(a^{-e}-1)y=0$, hence $y=0$. Both groups of invariants lie in the group of elements fixed by $\sigma$.
+\end{proof}
+
+\begin{lemma}\label{lem:unramified}
+Let $\ell$ be a prime, let $e\ge1$ be an integer, let $p\ne\ell$ be a prime and let $v$ be a place of $\Qbar$ above $p$. If the restriction of a class $x\in H^1(G_\Q,M_e)$ to $I_v$ is zero, then the restriction of $x$ to $D_v$ is zero.
+\end{lemma}
+
+\begin{proof}
+The character $\kappa$ is unramified at $p$, so $I_v$ acts trivially on $M_e$, and the quotient $D_v/I_v$ is topologically generated by a Frobenius element $\phi$ that acts on $M_e$ as multiplication by $p^{-e}$. The inflation and restriction sequence
+\[
+ 0\longrightarrow H^1(D_v/I_v,M_e)\longrightarrow H^1(D_v,M_e)\longrightarrow H^1(I_v,M_e)
+\]
+is exact, and it suffices to prove that $H^1(D_v/I_v,M_e)=0$. Let $f$ be a continuous cocycle on $D_v/I_v$ with values in $M_e$. Since $e\ge1$, the $\ell$-adic integer $p^{e}-1$ is nonzero, and multiplication by a nonzero element of $\Z_\ell$ is surjective on the divisible group $\Q_\ell/\Z_\ell$. Hence there is $y\in M_e$ with $(p^{-e}-1)y=f(\phi)$. The cocycle $g(\tau)=f(\tau)-(\tau y-y)$ satisfies $g(\phi)=0$, and the cocycle relation $g(\tau\tau')=g(\tau)+\tau g(\tau')$ gives $g(\phi^{k})=0$ for every integer $k$. The powers of $\phi$ are dense in $D_v/I_v$, and $g$ is locally constant because $M_e$ is discrete, so $g=0$ and $f$ is a coboundary.
+\end{proof}
+
+Lemma~\ref{lem:unramified} shows that the condition at the places above $2$ in \eqref{eq:sel} follows from the condition on inertia. For $e\ge1$ the group $\Sel_\ell(e)$ therefore consists of the classes that are unramified at every prime different from $\ell$ and that are locally trivial at $\ell$.
+
+\begin{proposition}\label{prop:torsion}
+Let $\ell$ be an odd prime and let $e\ge1$ be an integer with $(\ell-1)\nmid e$. Let $\Selbar_\ell(e)$ be the group of classes $x\in H^1(G_\Q,\F_\ell(\kbar^{-e}))$ such that $x|_{I_v}=0$ for every finite place $v$ of $\Qbar$ that does not lie above $\ell$ and $x|_{D_v}=0$ for every place $v$ of $\Qbar$ above $\ell$. Then the inclusion of $\F_\ell(\kbar^{-e})=M_e[\ell]$ in $M_e$ induces an isomorphism
+\[
+ \Selbar_\ell(e)\ \xrightarrow{\ \sim\ }\ \Sel_\ell(e)[\ell].
+\]
+\end{proposition}
+
+\begin{proof}
+For a closed subgroup $G$ of $G_\Q$, the exact sequence $0\to M_e[\ell]\to M_e\xrightarrow{\,\ell\,}M_e\to0$ gives the exact sequence
+\begin{equation}\label{eq:kummer}
+ 0\longrightarrow H^0(G,M_e)/\ell H^0(G,M_e)\longrightarrow H^1(G,M_e[\ell])\xrightarrow{\ \iota_G\ }H^1(G,M_e)[\ell]\longrightarrow0.
+\end{equation}
+For $G=G_\Q$, Lemma~\ref{lem:H0} gives $H^0(G_\Q,M_e)=0$, so $\iota=\iota_{G_\Q}$ is an isomorphism of $H^1(G_\Q,\F_\ell(\kbar^{-e}))$ onto $H^1(G_\Q,M_e)[\ell]$. We compare the local conditions for a class $x$ and its image $\iota(x)$, using that the maps $\iota_G$ commute with restriction.
+
+Let $v$ be a finite place that does not lie above $\ell$. The group $I_v$ acts trivially on $M_e$, so $H^0(I_v,M_e)=M_e$ is divisible and \eqref{eq:kummer} shows that $\iota_{I_v}$ is injective. Hence $\iota(x)|_{I_v}=0$ exactly when $x|_{I_v}=0$. Let $v$ lie above $\ell$. Lemma~\ref{lem:H0} gives $H^0(D_v,M_e)=0$, so $\iota_{D_v}$ is injective and $\iota(x)|_{D_v}=0$ exactly when $x|_{D_v}=0$. The vanishing on $D_v$ implies the vanishing on $I_v$. Finally, if $\iota(x)$ is zero on the inertia groups at the places above $2$, Lemma~\ref{lem:unramified} shows that it is zero on their decomposition groups. These three statements together show that $\iota(x)$ lies in $\Sel_\ell(e)$ exactly when $x$ lies in $\Selbar_\ell(e)$.
+\end{proof}
+
+Proposition~\ref{prop:torsion} reduces the $\ell$-torsion of Alp\"oge's Selmer group to a Selmer group with coefficients in $\F_\ell$. The next proposition identifies the latter with a piece of the class group, and it holds for every integer $e$.
+
+\begin{proposition}\label{prop:descent}
+Let $\ell$ be an odd prime and $e$ an integer. Let $\Selbar_\ell(e)$ be the group of classes $x\in H^1(G_\Q,\F_\ell(\kbar^{-e}))$ such that $x|_{I_v}=0$ for every finite place $v$ of $\Qbar$ that does not lie above $\ell$ and $x|_{D_v}=0$ for every place $v$ of $\Qbar$ above $\ell$. Then
+\[
+ \Selbar_\ell(e)\ \cong\ \Hom\bigl(C_\ell^{(-e)}/\ell\,C_\ell^{(-e)},\F_\ell\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Put $K=\Q(\zeta_\ell)$ and $G_K=\Gal(\Qbar/K)$, so that $G_\Q/G_K=\Delta_\ell$ has order $\ell-1$. The group $G_K$ acts trivially on $\F_\ell(\kbar^{-e})$. Since the order of $\Delta_\ell$ is prime to $\ell$, the groups $H^1(\Delta_\ell,\F_\ell(\kbar^{-e}))$ and $H^2(\Delta_\ell,\F_\ell(\kbar^{-e}))$ vanish, and the inflation and restriction sequence shows that restriction is an isomorphism
+\[
+ H^1\bigl(G_\Q,\F_\ell(\kbar^{-e})\bigr)\ \xrightarrow{\ \sim\ }\ H^1\bigl(G_K,\F_\ell(\kbar^{-e})\bigr)^{\Delta_\ell}.
+\]
+The target is the group of continuous homomorphisms $f\colon G_K\to\F_\ell$ such that
+\begin{equation}\label{eq:equivariant}
+ f(\tilde\delta g\tilde\delta^{-1})=\kbar(\delta)^{-e}f(g)\qquad(g\in G_K,\ \delta\in\Delta_\ell),
+\end{equation}
+where $\tilde\delta\in G_\Q$ is any lift of $\delta$. Let $x$ correspond to $f$.
+
+We translate the local conditions. Let $v$ be a finite place of $\Qbar$ that does not lie above $\ell$. The extension $K/\Q$ is unramified at $v$, so $I_v$ lies in $G_K$ and it is the inertia group of $v$ in $G_K$. Hence $x|_{I_v}=0$ exactly when $f$ vanishes on $I_v$. Let $v$ lie above $\ell$ and let $\lambda=(1-\zeta_\ell)$ be the prime of $K$ below $v$. The group $D_v\cap G_K$ is the decomposition group of $v$ in $G_K$, and its index in $D_v$ is $[K_\lambda:\Q_\ell]=\ell-1$. Corestriction composed with restriction is multiplication by this index, which is invertible on a vector space over $\F_\ell$, so restriction from $D_v$ to $D_v\cap G_K$ is injective on $H^1$. Hence $x|_{D_v}=0$ exactly when $f$ vanishes on $D_v\cap G_K$.
+
+A class $x$ in $\Selbar_\ell(e)$ therefore corresponds to a homomorphism $f$ that satisfies \eqref{eq:equivariant}, vanishes on the inertia groups of all finite places of $K$, and vanishes on the decomposition groups above $\lambda$. Let $H$ be the Hilbert class field of $K$. The field $K$ is totally imaginary, so a homomorphism that vanishes on all inertia groups at finite places factors through $\Gal(H/K)$. The Artin map is an isomorphism of $\Cl(K)$ onto $\Gal(H/K)$, and it sends the class of $\lambda$ to the Frobenius element at $\lambda$, which generates the image of the decomposition groups above $\lambda$. The ideal $\lambda$ is principal, so this image is trivial and the condition at $\lambda$ holds for every homomorphism that factors through $\Gal(H/K)$. The Artin map satisfies $\mathrm{Art}(\delta\mathfrak a)=\tilde\delta\,\mathrm{Art}(\mathfrak a)\,\tilde\delta^{-1}$. Composition with it therefore identifies $\Selbar_\ell(e)$ with the group of homomorphisms $h\colon\Cl(K)\to\F_\ell$ that satisfy the equivariance condition
+\[
+ h(\delta c)=\kbar(\delta)^{-e}h(c)\qquad(c\in\Cl(K),\ \delta\in\Delta_\ell).
+\]
+
+Such a homomorphism factors through $C_\ell/\ell C_\ell$, which is the direct sum of the groups $C_\ell^{(i)}/\ell C_\ell^{(i)}$ with $0\le i\le\ell-2$. For $c$ in the summand of index $i$ we have $h(\delta c)=\kbar(\delta)^{i}h(c)$, because $\omega$ reduces to $\kbar$ modulo $\ell$. The character $\kbar$ of $\Delta_\ell$ has order $\ell-1$, so $h$ vanishes on the summand of index $i$ unless $i\equiv-e\pmod{\ell-1}$. Conversely, every linear form on $C_\ell^{(-e)}/\ell C_\ell^{(-e)}$, extended by zero on the other summands, satisfies the displayed equivariance.
+\end{proof}
+
+\begin{corollary}\label{cor:rank}
+Let $\ell$ be an odd prime and let $e\ge1$ be an integer with $(\ell-1)\nmid e$. If $\Sel_\ell(e)$ is finite, then
+\[
+ \dim_{\F_\ell}C_\ell^{(-e)}/\ell\,C_\ell^{(-e)}=\dim_{\F_\ell}\Sel_\ell(e)[\ell]\ \le\ \len_{\Z_\ell}\Sel_\ell(e).
+\]
+\end{corollary}
+
+\begin{proof}
+Propositions~\ref{prop:torsion} and~\ref{prop:descent} give the equality. A finite abelian $\ell$-group is a direct sum of cyclic groups, the number of summands is the dimension of its $\ell$-torsion, and its length over $\Z_\ell$ is at least the number of summands.
+\end{proof}
+
+Corollary~\ref{cor:rank} applies at the primes with $(\ell-1)\nmid e$, and Theorem~\ref{thm:alpoge} applies at the primes with $(\ell-1)\nmid2e$. At the other primes the character $\omega^{-e}$ is trivial or quadratic, and the eigenspace vanishes for a classical reason.
+
+\begin{lemma}\label{lem:excluded}
+Let $\ell\ge5$ be a prime and let $e$ be an even integer with $(\ell-1)\mid2e$. Then $C_\ell^{(-e)}=0$.
+\end{lemma}
+
+\begin{proof}
+Put $K=\Q(\zeta_\ell)$. Let $F$ be a subfield of $K$, let $C_F$ be the $\ell$-Sylow subgroup of the class group of $F$, and put $G=\Gal(K/F)$. Extension of ideals induces a map $j\colon C_F\to C_\ell$ and the norm induces a map $N\colon C_\ell\to C_F$. They satisfy $N\circ j=[K:F]$ and $j\circ N=\sum_{\tau\in G}\tau$. The degree $[K:F]$ divides $\ell-1$, so it acts invertibly on the $\ell$-groups $C_F$ and $C_\ell$. The first identity shows that $j$ is injective. For $c\in C_\ell$ fixed by $G$ the second identity gives $j(N(c))=[K:F]\,c$, so $c$ lies in the image of $j$, and the image of $j$ consists of classes fixed by $G$. Hence $j$ is an isomorphism of $C_F$ onto the subgroup $C_\ell^{G}$ of classes fixed by $G$.
+
+For $F=\Q$ this gives $C_\ell^{(0)}=C_\ell^{\Delta_\ell}\cong C_\Q=0$. If $(\ell-1)\mid e$, then $C_\ell^{(-e)}=C_\ell^{(0)}=0$. Suppose that $(\ell-1)\nmid e$. Then $2e$ is an odd multiple of $\ell-1$, so $\omega^{-e}$ is the quadratic character $\psi=\omega^{(\ell-1)/2}$, and $(\ell-1)/2$ is even because $e$ is even. Hence $\ell\equiv1\pmod4$, and the fixed field of the kernel of $\psi$ is $F=\Q(\sqrt{\ell})$, a real quadratic field of discriminant $\ell$. The characters of $\Delta_\ell$ that are trivial on $G=\Gal(K/F)$ are the trivial character and $\psi$, so $C_\ell^{G}=C_\ell^{(0)}\oplus C_\ell^{(-e)}=C_\ell^{(-e)}$, and the first paragraph gives $C_\ell^{(-e)}\cong C_F$.
+
+We show that $\ell$ does not divide the class number $h_F$ of $F$. By Minkowski's bound every ideal class of $F$ contains an integral ideal of norm at most $X=\sqrt{\ell}/2$, and $X\ge1$ because $\ell\ge5$. The number of integral ideals of norm $m$ in a quadratic field is at most the number $d(m)$ of divisors of $m$. Therefore
+\[
+ h_F\ \le\ \sum_{m\le X}d(m)=\sum_{a\le X}\Bigl\lfloor\frac{X}{a}\Bigr\rfloor\ \le\ X\,(1+\log X)\ \le\ X^{2}=\frac{\ell}{4},
+\]
+where the last inequality is $1+\log X\le X$. Hence $h_F<\ell$, and $C_F=0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:vandiver}]
+Let $A$ and $B$ be the constants of Theorem~\ref{thm:alpoge}. Let $n\ge3$ be odd and put $e=n-1$, an even integer with $e\ge2$. For every prime $\ell\ge5$ we have $\ell-n\equiv-e\pmod{\ell-1}$, so $C_\ell^{(\ell-n)}=C_\ell^{(-e)}$ and $r_\ell(n)$ is the dimension of $C_\ell^{(-e)}/\ell\,C_\ell^{(-e)}$.
+
+(i) If $(\ell-1)\mid2e$, Lemma~\ref{lem:excluded} gives $r_\ell(n)=0$. Let $S$ be a finite set of primes $\ell\ge5$ with $(\ell-1)\nmid2e$. Theorem~\ref{thm:alpoge} shows that $\Sel_\ell(e)$ is finite for $\ell\in S$, and Corollary~\ref{cor:rank} gives $r_\ell(n)\le\len_{\Z_\ell}\Sel_\ell(e)$. Hence
+\[
+ \sum_{\ell\in S}r_\ell(n)\log\ell\ \le\ \sum_{\ell\in S}\log\ell\cdot\len_{\Z_\ell}\Sel_\ell(e)\ \le\ B\,(e+1)^{A}=B\,n^{A}.
+\]
+The terms are nonnegative and $S$ is arbitrary, so the sum over all primes $\ell\ge5$ satisfies the same bound.
+
+(ii) If $r_\ell(n)\ge1$, the term of $\ell$ in the sum of part~(i) is at least $\log\ell$, so $\log\ell\le Bn^A$. Hence $\log\ell>Bn^A$ implies $r_\ell(n)=0$. A finite abelian $\ell$-group $C$ with $C/\ell C=0$ is zero, so $C_\ell^{(\ell-n)}=0$.
+
+(iii) The index $i=\ell-n$ is even, the index $j=n$ is odd, and $i+j\equiv1\pmod{\ell-1}$. Leopoldt's reflection theorem \cite[Theorem~10.9]{Wa} gives
+\[
+ \dim_{\F_\ell}C_\ell^{(n)}/\ell\,C_\ell^{(n)}\ \le\ 1+\dim_{\F_\ell}C_\ell^{(\ell-n)}/\ell\,C_\ell^{(\ell-n)},
+\]
+and the right side equals $1$ by part~(ii). A finite abelian $\ell$-group whose quotient by $\ell$ has dimension at most $1$ over $\F_\ell$ is cyclic.
+\end{proof}
+
+The proof of Theorem~\ref{thm:vandiver} used Theorem~\ref{thm:alpoge} through the inequality of Corollary~\ref{cor:rank} between the rank of $\Sel_\ell(e)[\ell]$ and the length of $\Sel_\ell(e)$, and this inequality is strict when $\Sel_\ell(e)$ has elements of order $\ell^2$. Section~\ref{sec:Kgroups} computes the full length.
+
+\section{\texorpdfstring{$K$}{K}-groups of the integers}\label{sec:Kgroups}
+
+Quillen proved that the groups $K_m(\Z)$ are finitely generated, and Borel computed their ranks, so $K_{2e}(\Z)$ is finite for every $e\ge1$ \cite{We}. The theorem of Rost and Voevodsky identifies the $\ell$-primary part of this group with an \'etale cohomology group, which Poitou--Tate duality in turn identifies with the dual of the Selmer group $\Sel_\ell(e)$.
+
+\begin{proposition}\label{prop:length}
+Let $\ell$ be an odd prime and let $e\ge1$ be an integer with $(\ell-1)\nmid e$. Then $\Sel_\ell(e)$ is finite and
+\[
+ \bigl|\Sel_\ell(e)\bigr|=\bigl|K_{2e}(\Z)\otimes\Z_\ell\bigr|.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $\Q_S$ be the maximal extension of $\Q$ in $\Qbar$ that is unramified outside $S=\{\ell,\infty\}$, and put $G_S=\Gal(\Q_S/\Q)$ and $N=\Gal(\Qbar/\Q_S)$. The character $\kappa$ factors through $G_S$, so $N$ acts trivially on $M_e$. Inflation and restriction therefore give an exact sequence
+\[
+ 0\longrightarrow H^1(G_S,M_e)\longrightarrow H^1(G_\Q,M_e)\longrightarrow\Hom(N,M_e).
+\]
+The group $N$ is the closed normal subgroup of $G_\Q$ generated by the inertia groups $I_v$ at the finite places $v$ that do not lie above $\ell$. Hence $H^1(G_S,M_e)$ is the group of classes in $H^1(G_\Q,M_e)$ that restrict to zero on all these inertia groups. By Lemma~\ref{lem:unramified} such a class restricts to zero on the decomposition groups above $2$. The group $H^1(\R,M_e)$ vanishes because $\ell$ is odd. With $v$ a place of $\Qbar$ above $\ell$, it follows that
+\[
+ \Sel_\ell(e)=\ker\Bigl(H^1(G_S,M_e)\longrightarrow H^1(D_v,M_e)\oplus H^1(\R,M_e)\Bigr),
+\]
+and we denote this kernel by $\Sha^1(G_S,M_e)$. The literature calls it the Tate--Shafarevich group of $M_e$ over $G_S$.
+
+For $m\ge1$ the module $M_e[\ell^m]$ is finite, and its dual $\Hom(M_e[\ell^m],\mu_{\ell^m})$ is $\Z/\ell^m(e+1)$, the group $\Z/\ell^m$ on which $G_S$ acts through $\kappa^{e+1}$. Poitou--Tate duality \cite[Chapter~VIII, \S6]{NSW} gives a perfect pairing between the finite groups
+\[
+ \Sha^1\bigl(G_S,M_e[\ell^m]\bigr)\qquad\text{and}\qquad\Sha^2\bigl(G_S,\Z/\ell^m(e+1)\bigr),
+\]
+where $\Sha^1$ and $\Sha^2$ denote the kernels of the restriction from $H^1(G_S,\,\cdot\,)$ and $H^2(G_S,\,\cdot\,)$ to the sum of the corresponding cohomology groups of $D_v$ and of $\R$. Cohomology with discrete coefficients commutes with direct limits, and direct limits are exact, so $\Sha^1(G_S,M_e)$ is the direct limit of the groups $\Sha^1(G_S,M_e[\ell^m])$. The cohomology groups of $G_S$ and of $D_v$ with finite coefficients are finite, so the continuous cohomology with coefficients in $\Z_\ell(e+1)$ is the inverse limit of the cohomology with coefficients in $\Z/\ell^m(e+1)$ \cite[Chapter~II, \S7]{NSW}, and inverse limits of finite groups are exact. The limit over $m$ of these pairings is an isomorphism
+\begin{equation}\label{eq:PT}
+ \Sel_\ell(e)\ \cong\ \Hom\Bigl(\Sha^2\bigl(G_S,\Z_\ell(e+1)\bigr),\Q_\ell/\Z_\ell\Bigr).
+\end{equation}
+
+Local Tate duality \cite[Chapter~VII, \S2]{NSW} identifies $H^2(D_v,\Z/\ell^m(e+1))$ with the dual of $H^0(D_v,M_e[\ell^m])$, which lies in $H^0(D_v,M_e)$, and Lemma~\ref{lem:H0} shows that $H^0(D_v,M_e)$ vanishes. The groups $H^2(\R,\Z/\ell^m(e+1))$ vanish because $\ell$ is odd. Hence $\Sha^2(G_S,\Z_\ell(e+1))$ is all of $H^2(G_S,\Z_\ell(e+1))$, which is the \'etale cohomology group $H^2_{\mathrm{et}}(\Z[1/\ell],\Z_\ell(e+1))$. The theorem of Rost and Voevodsky, in the form of \cite[Theorem~70]{We}, gives
+\[
+ K_{2e}(\Z)\otimes\Z_\ell\ \cong\ H^2_{\mathrm{et}}\bigl(\Z[1/\ell],\Z_\ell(e+1)\bigr)
+\]
+for every odd prime $\ell$ and every $e\ge1$. The left side is finite. A finite abelian group and its Pontryagin dual have the same order, and \eqref{eq:PT} gives the claim.
+\end{proof}
+
+Proposition~\ref{prop:length} says that $\len_{\Z_\ell}\Sel_\ell(e)$ is the exponent of $\ell$ in the order of $K_{2e}(\Z)$ when $(\ell-1)\nmid e$. Together with Propositions~\ref{prop:torsion} and~\ref{prop:descent} it shows that $C_\ell^{(\ell-n)}\otimes\Z/\ell$ and $K_{2n-2}(\Z)/\ell$ have the same order when $(\ell-1)\nmid(n-1)$, in agreement with Kurihara's surjection.
+
+\begin{proof}[Proof of Theorem~\ref{thm:Kgroups}]
+Let $A$ and $B$ be the constants of Theorem~\ref{thm:alpoge}, let $k\ge1$ and put $e=2k$. The order of the finite group $K_{4k}(\Z)$ is the product of the orders of the groups $K_{4k}(\Z)\otimes\Z_\ell$ over all primes $\ell$, and we treat four kinds of primes.
+
+For $\ell=2$ the group $K_{4k}(\Z)\otimes\Z_2$ vanishes, because the $2$-primary subgroup of $K_m(\Z)$ is zero when $m\equiv0$ or $4\pmod8$ \cite[Corollary~86]{We}. For an odd prime $\ell$, Jordan, Klagsbrun, Poonen, Skinner and Zaytman \cite[Theorem~5.1]{JKPSZ} proved that the class group of $\Z[\zeta_\ell]$ computes $K_{4k}(\Z)$ modulo $\ell$ through the isomorphism
+\begin{equation}\label{eq:JKPSZ}
+ K_{4k}(\Z)/\ell\ \cong\ C_\ell^{(-2k)}/\ell\,C_\ell^{(-2k)}.
+\end{equation}
+For $\ell=3$ the right side vanishes because $\Z[\zeta_3]$ is a principal ideal domain. For $\ell\ge5$ with $(\ell-1)\mid4k$ the right side vanishes by Lemma~\ref{lem:excluded}. In these two cases $K_{4k}(\Z)\otimes\Z_\ell$ is a finite $\ell$-group $P$ with $P/\ell P=0$, so it is zero. For $\ell\ge5$ with $(\ell-1)\nmid4k$ we have $(\ell-1)\nmid e$, and Proposition~\ref{prop:length} gives $|K_{4k}(\Z)\otimes\Z_\ell|=\ell^{\,\len_{\Z_\ell}\Sel_\ell(2k)}$. Therefore
+\begin{equation}\label{eq:identity}
+ \log\bigl|K_{4k}(\Z)\bigr|=\sum_{\substack{\ell\ge5\\(\ell-1)\,\nmid\,4k}}\log\ell\cdot\len_{\Z_\ell}\Sel_\ell(2k),
+\end{equation}
+and the terms of the sum vanish for all primes outside a finite set. Theorem~\ref{thm:alpoge} applies to the finite set $S$ of primes with a nonzero term, and it bounds the right side of \eqref{eq:identity} by $B(2k+1)^A$.
+\end{proof}
+
+The identity \eqref{eq:identity} and the finiteness in Proposition~\ref{prop:length} show that Theorem~\ref{thm:Kgroups} conversely implies Theorem~\ref{thm:alpoge} with the same constants, so the two theorems are equivalent. A bound on the left side of \eqref{eq:identity} by other means would therefore give a proof of Theorem~\ref{thm:alpoge} that does not pass through automorphic forms. The bounds of Soul\'e and of de la Torre Dur\'an on the torsion of $K_m(\Z)$ are of this kind, with a right side that grows faster than any exponential in $k$.
+
+\section{Remarks}\label{sec:remarks}
+
+\subsection{The constants}
+The proposition \lean{Bound} asserts the existence of $A$ and $B$, and the proofs in Sections~\ref{sec:classgroup} and~\ref{sec:Kgroups} do not change them. Explicit values would turn Theorems~\ref{thm:vandiver} and~\ref{thm:Kgroups} into vanishing theorems. Hart, Harvey and Ong \cite{HHO} verified Vandiver's conjecture for every prime $\ell<2^{31}$. By \eqref{eq:JKPSZ} and the first part of the proof of Theorem~\ref{thm:Kgroups}, the group $K_{4k}(\Z)$ is zero exactly when $C_\ell^{(-2k)}=0$ for every prime $\ell\ge5$, and Theorem~\ref{thm:vandiver}(ii) with $n=2k+1$ gives this vanishing for $\log\ell>B(2k+1)^A$. Hence
+\[
+ K_{4k}(\Z)=0\qquad\text{whenever}\qquad B\,(2k+1)^{A}<31\log2.
+\]
+At present one knows the vanishing of $K_{4k}(\Z)$ in a few low degrees, beginning with $K_4(\Z)=0$ \cite{We}, and \cite{Al} anticipates statements of this kind. The proof of the declaration \lean{CorGK} for the field $\Q(\sqrt{-3})$ determines $A$ and $B$, and we expect that extracting their values requires reading the proofs of the counting statement \lean{CountK} and of \lean{CongruenceNumberRankThree}. The release also states, as the hypothesis \lean{CorG} of a conditional lemma, a variant of \lean{CorGK} in which the dependence on $e$ is $e^{7}$. The name \lean{CorG} occurs in two files of the release, at its definition and in that conditional lemma, and we did not find a proof of it.
+
+\subsection{Certification}
+Two checks would complete the formal status of the results of this paper. The first is to run the command \lean{\#print axioms} on the declaration \lean{bound} in a build of the release at revision \lean{40e56bab}, which confirms directly what the text search of Section~\ref{sec:lean} indicates. The second is to formalize Sections~\ref{sec:classgroup} and~\ref{sec:Kgroups} on top of the release. The release already defines the continuous cohomology groups of Section~\ref{sec:classgroup} and states Poitou--Tate duality, and Mathlib has class groups and cyclotomic fields. The identification of $\Selbar_\ell(e)$ with a piece of the class group needs global class field theory for $\Q(\zeta_\ell)$, and Proposition~\ref{prop:length} needs the theorem of Rost and Voevodsky, which is far from formalization. A formal proof of Theorem~\ref{thm:vandiver} does not need that theorem, and we propose it as the first formal target.
+
+\subsection{Other fields and characters}
+The declaration \lean{CorGK} treats twists by Dirichlet characters $\psi$ of even modulus $N$, with a bound that is polynomial in $N(e+1)$. The arguments of Section~\ref{sec:classgroup} use the field $\Q(\zeta_\ell)$ through three facts, which are that its degree is prime to $\ell$, that it has one prime above $\ell$, and that this prime is principal. An extension of Theorem~\ref{thm:vandiver} to the eigenspaces of the class groups of the fields $\Q(\zeta_{\ell N})$ would follow the same steps, with the decomposition of the primes above $\ell N$ taken into account, and we have not done so.
+
+\section*{Acknowledgments}
+I thank Levent Alp\"oge for releasing the Lean source of his proof, and the Lean community for maintaining the public repository on which this paper relies. I used Claude in reading the Lean release, in working out the arguments of Sections~\ref{sec:classgroup} and~\ref{sec:Kgroups}, and in preparing this manuscript.
+
+\begin{thebibliography}{JKPSZ}
+
+\bibitem[Ad]{Ad}
+J.~Adriazola, \emph{The Alp\"oge proof of the Riemann hypothesis}, manuscript, 2026, \url{https://github.com/jimjamzola/RH-Alpoge-Reconstruction}.
+
+\bibitem[Al]{Al}
+L.~Alp\"oge, \emph{Remark}, 2026, \url{https://alpo.ge/remark.pdf}.
+
+\bibitem[AC]{AC}
+L.~Alp\"oge and Claude, \emph{Lean source for the Riemann hypothesis}, 2026, original release, revision \texttt{40e56bab026552e089d7afcfeff08d2defb9c005}, \url{https://github.com/leanprover-community/riemann-hypothesis}.
+
+\bibitem[Ca]{Ca}
+F.~Calegari, \emph{Bounds on $K$-groups and reducible modularity lifting}, Persiflage, 25 November 2026, \url{https://galoisrepresentations.org}.
+
+\bibitem[Ch]{Ch}
+E.~Chen, C.~Cummins, B.~Eltschig, D.~Grubisic, L.~Haller, L.~Hong, A.~Kurghinyan, K.~Lau, H.~Leather, S.~Lee, A.~Markosyan, K.~Ono, M.~Patel, G.~Pendharkar, V.~Rathi, A.~Schneidman, V.~Seeker, S.~Sengupta, I.~Sinha, J.~Xin, and J.~Zhang, \emph{Almost all primes are partially regular}, preprint, 2026, arXiv:2602.05090.
+
+\bibitem[HHO]{HHO}
+W.~Hart, D.~Harvey, and W.~Ong, \emph{Irregular primes to two billion}, Math. Comp. \textbf{86} (2017), no.~308, 3031--3049.
+
+\bibitem[Is]{Is}
+\emph{Riemann hypothesis applications}, issue 80 of the public repository \texttt{1337isnot1337/solved-conjectures}, GitHub, November 2026, \url{https://github.com/1337isnot1337/solved-conjectures/issues/80}.
+
+\bibitem[JKPSZ]{JKPSZ}
+B.~W. Jordan, Z.~Klagsbrun, B.~Poonen, C.~Skinner, and Y.~Zaytman, \emph{Statistics of $K$-groups modulo $p$ for the ring of integers of a varying quadratic number field}, Tunis. J. Math. \textbf{2} (2020), no.~2, 287--307.
+
+\bibitem[Ku]{Ku}
+M.~Kurihara, \emph{Some remarks on conjectures about cyclotomic fields and $K$-groups of $\mathbf{Z}$}, Compositio Math. \textbf{81} (1992), no.~2, 223--236.
+
+\bibitem[LF]{LF}
+Lean FRO and Mathlib Initiative, \emph{Lean verification of the Riemann hypothesis}, joint statement, 21 November 2026, \url{https://leanprover-community.github.io/blog/posts/riemann-hypothesis/}.
+
+\bibitem[MW]{MW}
+B.~Mazur and A.~Wiles, \emph{Class fields of abelian extensions of $\mathbf{Q}$}, Invent. Math. \textbf{76} (1984), no.~2, 179--330.
+
+\bibitem[NSW]{NSW}
+J.~Neukirch, A.~Schmidt, and K.~Wingberg, \emph{Cohomology of number fields}, 2nd ed., Grundlehren der mathematischen Wissenschaften, vol. 323, Springer, Berlin, 2008.
+
+\bibitem[Ru]{Ru}
+M.~O. Rubinstein, \emph{The Alp\"oge--Claude proof of the Riemann hypothesis explained for the Riemann zeta function}, working draft, 2026, \url{https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper.pdf}.
+
+\bibitem[Se]{Se}
+L.~Sernau, \emph{GRH for Dirichlet $L$-functions, in Lean 4}, readable edition, 25 November 2026, revision \texttt{72fead1}, \url{https://github.com/lsernau/grh-lean}.
+
+\bibitem[So]{So}
+C.~Soul\'e, \emph{Perfect forms and the Vandiver conjecture}, J. Reine Angew. Math. \textbf{517} (1999), 209--221.
+
+\bibitem[dlT]{dlT}
+A.~de~la Torre Dur\'an, \emph{Perfect forms and torsion bounds in algebraic $K$-theory over totally real and CM fields}, preprint, 2026, arXiv:2611.06300.
+
+\bibitem[Wa]{Wa}
+L.~C. Washington, \emph{Introduction to cyclotomic fields}, 2nd ed., Graduate Texts in Mathematics, vol.~83, Springer, New York, 1997.
+
+\bibitem[We]{We}
+C.~Weibel, \emph{Algebraic $K$-theory of rings of integers in local and global fields}, Handbook of $K$-theory, vol.~1, Springer, Berlin, 2005, pp.~139--190.
+
+\end{thebibliography}
+
+\end{document}

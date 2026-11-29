@@ -1,0 +1,38 @@
+# TeX auxiliary and intermediate files
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+build/
+build.log
+
+# The public PDF is tracked. Do not add a rule that ignores *.pdf.
+
+# The release fetched by scripts/check_release.sh
+release/
+
+# macOS
+.DS_Store
+._*
+
+# Editors
+*.swp
+*~
+.vscode/
+.idea/
+
+# Caches
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Lean build artifacts
+.lake/
+*.olean
+*.ilean
