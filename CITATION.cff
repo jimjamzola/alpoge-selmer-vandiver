@@ -61,3 +61,8 @@ references:
       - family-names: Adriazola
         given-names: Jimmie
     repository-code: "https://github.com/jimjamzola/RH-Alpoge-Reconstruction"
+  - type: report
+    title: Kummer–Vandiver
+    authors:
+      - name: "1337isnot1337/solved-conjectures contributors"
+    url: "https://github.com/1337isnot1337/solved-conjectures/blob/19a0bfd/research/rh-transfer/vandiver.md"

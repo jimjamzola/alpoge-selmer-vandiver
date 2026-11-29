@@ -2,7 +2,7 @@
 
 Levent Alpöge's proof of the generalized Riemann hypothesis, found with Claude and certified in Lean, contains more than the Riemann hypothesis. Next to the main theorems, the release proves a bound on Selmer groups over $\mathbb{Q}$ that Alpöge describes as "a significant weakening of Vandiver." In the short paper here I state that bound in ordinary mathematics and draw its consequences for the class groups of cyclotomic fields and for the $K$-theory of the integers.
 
-All priority for the bound belongs to Levent and Claude. The paper writes out the passage from their Lean statement to the classical objects, and it proves or cites every step. A referee has not read it yet, and I cannot guarantee that everything in it is correct.
+All priority for the bound belongs to Levent and Claude. The bound on $K_{4k}(\mathbb{Z})$ was first drawn from their release in [issue 80](https://github.com/1337isnot1337/solved-conjectures/issues/80) of the `solved-conjectures` project, and a [note in that project](https://github.com/1337isnot1337/solved-conjectures/blob/19a0bfd/research/rh-transfer/vandiver.md) writes out the derivation, including the treatment of the excluded primes through the class number of $\mathbb{Q}(\sqrt{\ell})$. Section 4 of the paper follows that note. My contribution beyond it is small. The paper proves the vanishing and cyclicity statements for the eigenspaces below, which the note does not state, proves that Alpöge's bound and the bound on $K_{4k}(\mathbb{Z})$ are equivalent, and writes the whole passage from the Lean statement to the classical objects as a paper with every step proved or cited. A referee has not read it yet, and I cannot guarantee that everything in it is correct.
 
 **[Read the paper](paper/main.pdf)** · *On Alpöge's Selmer bound and Vandiver's conjecture* · Jimmie Adriazola · 13 pages · 29 November 2026 · [LaTeX source](paper/main.tex) · [Status](docs/STATUS.md) · [The Lean statements](docs/LEAN_SOURCE.md)
 
@@ -48,7 +48,7 @@ Corrections and comments from specialists are very welcome, especially on Sectio
 
 - [Levent Alpöge's note](https://alpo.ge/remark.pdf) and the [Lean community statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) certifying the release.
 - [Frank Calegari, *Bounds on K-groups and reducible modularity lifting*](https://galoisrepresentations.org/), on why bounds of this kind enter the proof.
-- [Issue 80 of `1337isnot1337/solved-conjectures`](https://github.com/1337isnot1337/solved-conjectures/issues/80), where the bound on $K_{4n}(\mathbb{Z})$ was first drawn from the release, on the day of its publication.
+- [Issue 80 of `1337isnot1337/solved-conjectures`](https://github.com/1337isnot1337/solved-conjectures/issues/80), where the bound on $K_{4n}(\mathbb{Z})$ was first drawn from the release, on the day of its publication, and the [note](https://github.com/1337isnot1337/solved-conjectures/blob/19a0bfd/research/rh-transfer/vandiver.md) from the same project that writes out the derivation.
 - [Michael Rubinstein's exposition of the proof for the Riemann zeta function](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper.pdf), which reports that the Lean proof uses the theorem of Ferrero and Washington.
 - [RH-Alpoge-Reconstruction](https://github.com/jimjamzola/RH-Alpoge-Reconstruction), the reconstruction from which this paper came.
 

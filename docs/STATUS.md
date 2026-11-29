@@ -13,6 +13,10 @@ The paper assumes one statement, Theorem 1.1, which is the declaration `bound` o
 | Theorem 1.2 (vanishing and cyclicity of eigenspaces) | Theorem 1.1, class field theory for $\mathbb{Q}(\zeta_\ell)$, the Minkowski bound, Leopoldt's reflection theorem |
 | Theorem 1.3 (the bound on $K_{4k}(\mathbb{Z})$) | Theorem 1.1, Poitou–Tate duality, the theorem of Rost and Voevodsky in the form of Weibel's Theorem 70, Weibel's Corollary 86, and Theorem 5.1 of Jordan, Klagsbrun, Poonen, Skinner and Zaytman |
 
+### Provenance
+
+The bound on $K_{4k}(\mathbb{Z})$ was first drawn from the release in [issue 80](https://github.com/1337isnot1337/solved-conjectures/issues/80) of `1337isnot1337/solved-conjectures`, and the [note at commit `19a0bfd`](https://github.com/1337isnot1337/solved-conjectures/blob/19a0bfd/research/rh-transfer/vandiver.md) of that repository writes out the derivation. Lemma 3.6 and Section 4 of the paper follow that note. Theorem 1.2 and the equivalence of Theorems 1.1 and 1.3 do not appear in it. I read the note on 29 November 2026 and revised the introduction of the paper to credit it.
+
 ### What I checked
 
 - I read the statement of `bound`, and of the definitions it uses, at revision `40e56bab`. The files of the directory `SmallClassNumbers` are identical at that revision and in the public mirror `CocoSgt/riemann-hypothesis-lean`.
