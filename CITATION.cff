@@ -1,24 +1,24 @@
 cff-version: 1.2.0
 message: >-
-  If you cite this paper, please cite it as below. The Selmer bound that the
-  paper starts from originates with Levent Alpöge and Claude (Anthropic);
-  please cite Alpöge's note and the Lean release for the bound itself (see
-  "references").
+  If you cite this paper, please cite it as below. The Selmer bound and its
+  proof originate with Levent Alpöge and Claude (Anthropic); please cite
+  Alpöge's note and the Lean release for the bound itself (see "references").
 type: software
 title: >-
-  On Alpöge's Selmer bound and Vandiver's conjecture
+  The proof of Alpöge's Selmer bound
 abstract: >-
-  Levent Alpöge's formal proof of the generalized Riemann hypothesis for
-  Dirichlet L-functions, found with Claude and certified in Lean, includes a
-  bound on the Selmer groups of the even negative Tate twists over the
-  rational numbers. The paper states this bound in ordinary mathematical
-  language and deduces from it that the even eigenspaces of the class groups
-  of prime cyclotomic fields studied by Kurihara and Soulé vanish once the
-  logarithm of the prime exceeds a polynomial in the index, that the odd
-  eigenspaces paired with them by Leopoldt's reflection theorem are cyclic in
-  the same range, and that the orders of the K-groups of the integers in
-  degrees divisible by four grow at most like the exponential of a polynomial.
-version: "2026-11-29"
+  Levent Alpöge's proof of the generalized Riemann hypothesis for Dirichlet
+  L-functions, found with Claude and certified in the Lean proof assistant,
+  contains a polynomial bound for Selmer groups of Tate twists over the
+  rational numbers. Alpöge's bound gives vanishing in the direction of
+  Vandiver's conjecture far beyond the theorems of Soulé and of de la Torre
+  Durán. The paper reconstructs its proof from the Lean source as ordinary
+  mathematics. It writes out the counting half from published theorems and
+  identifies its exponent, and it reduces the lifting half to statements about
+  deformations of a reducible Galois representation, one of which goes beyond
+  the published automorphy lifting theorems. It also proves the consequences of
+  the bound for cyclotomic class groups and for the K-theory of the integers.
+version: "2026-11-30"
 authors:
   - family-names: Adriazola
     given-names: Jimmie
@@ -27,7 +27,7 @@ authors:
       School of Mathematical and Statistical Sciences and Simon A. Levin
       Mathematical, Computational and Modeling Sciences Center, Arizona State
       University
-date-released: "2026-11-29"
+date-released: "2026-11-30"
 license: CC-BY-4.0
 repository-code: "https://github.com/jimjamzola/alpoge-selmer-vandiver"
 url: "https://github.com/jimjamzola/alpoge-selmer-vandiver"
@@ -38,6 +38,8 @@ keywords:
   - Selmer groups
   - K-theory of the integers
   - formal verification
+  - automorphy lifting
+  - Galois deformations
 references:
   - type: report
     title: Remark

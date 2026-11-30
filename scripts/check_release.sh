@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reproduce the text search of Section 2.2 of the paper.
+# Reproduce the text search of Section 7.2 of the paper.
 #
 # The script fetches the original release of the Lean proof at the pinned
 # revision and searches every Lean file for the ways a Lean development can
@@ -33,7 +33,7 @@ fi
 g() { git -C "$DIR" grep "$@" "$REV" -- '*.lean' || true; }
 
 echo "Revision: $(git -C "$DIR" log -1 --format='%H %ad' "$REV")"
-echo "Lean files: $(git -C "$DIR" ls-tree -r --name-only "$REV" | grep -c '\.lean$')"
+echo "Lean files: $(git -C "$DIR" -c core.quotepath=off ls-tree -r --name-only "$REV" | grep -c '\.lean$')"
 echo
 
 echo "Searches that should return nothing:"
